@@ -13,20 +13,31 @@
   </h2>
 {% endmacro %}
 
+{% macro metric(value, format) -%}
+  {%- if value == null -%}
+    Not available
+  {%- elif format == "percentage" -%}
+    {{ value | percentage(2) }}
+  {%- elif format == "duration" -%}
+    {{ value | hoursToHoursMinutesAndSeconds }}
+  {%- else -%}
+    {{ value }}
+  {%- endif -%}
+{%- endmacro %}
+
 {#
   A theme table with a row label column, a value column and an optional percentage column.
   rows: [label, value] or [label, value, percentage]. A row without a percentage leaves that cell empty.
   With no percentageHeading the third column stays empty, so values line up with the other tables.
-  Missing values show as 0, or 0.00% for percentages.
 #}
 {% macro statsTable(caption, percentageHeading, rows, valueHeading = "Total") %}
   {% set tableRows = [] %}
   {% for row in rows %}
     {% set cells = [
       { text: row[0], classes: "govuk-!-font-weight-bold" },
-      { text: row[1] | default(0) }
+      { text: metric(row[1]) }
     ] %}
-    {% set _ = cells.push({ text: (row[2] | percentage(2)) if row.length > 2 else "" }) %}
+    {% set _ = cells.push({ text: metric(row[2], "percentage") if row.length > 2 else "" }) %}
     {% set _ = tableRows.push(cells) %}
   {% endfor %}
   {{ govukTable({
@@ -97,7 +108,7 @@
     {% for item in keyData %}
       <li class="app-stat-card">
         <p class="govuk-body govuk-!-margin-bottom-0">
-          <span class="app-stat-card__value govuk-heading-m govuk-!-margin-bottom-2">{{ item.value | default(0) }}</span>
+          <span class="app-stat-card__value govuk-heading-m govuk-!-margin-bottom-2">{{ metric(item.value) }}</span>
           {{ item.text }}
         </p>
       </li>
@@ -201,13 +212,13 @@
   {% set timePanel %}
     {{ themeHeading("Time taken to complete tasks", 7) }}
     {{ statsTable("How long tasks take for practitioners", false, [
-      ["Average time to register a person", stats.avgHoursToRegister | default(0) | hoursToHoursMinutesAndSeconds],
-      ["Average time between submission and review of a check in", stats.avgHoursFromSubmissionToReview | default(0) | hoursToHoursMinutesAndSeconds],
-      ["Average time to review a check in", stats.avgHoursToReview | default(0) | hoursToHoursMinutesAndSeconds]
+      ["Average time to register a person", metric(stats.avgHoursToRegister, "duration")],
+      ["Average time between submission and review of a check in", metric(stats.avgHoursFromSubmissionToReview, "duration")],
+      ["Average time to review a check in", metric(stats.avgHoursToReview, "duration")]
     ], "Time") }}
     {{ statsTable("How long it takes people to complete check ins", false, [
-      ["Time it takes 90% of check ins to be completed", stats.p90HoursToComplete | default(0) | hoursToHoursMinutesAndSeconds],
-      ["Median time to complete check ins", stats.medianHoursToComplete | default(0) | hoursToHoursMinutesAndSeconds],
+      ["Time it takes 90% of check ins to be completed", metric(stats.p90HoursToComplete, "duration")],
+      ["Median time to complete check ins", metric(stats.medianHoursToComplete, "duration")],
       ["Number of check ins taking over 12 hours to complete", stats.delayedSubmissions]
     ], "Time") }}
     {{ statsTable("Which day check ins are completed", "Percentage of completed check ins", [
@@ -248,10 +259,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.howEasyCounts.veryEasy | default(0)
+              text: metric(feedbackStats.howEasyCounts.veryEasy)
             },
             {
-              text: feedbackStats.howEasyPct.veryEasy | default(0) | percentage(2)
+              text: metric(feedbackStats.howEasyPct.veryEasy, "percentage")
             }
           ],
           [
@@ -260,10 +271,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.howEasyCounts.easy | default(0)
+              text: metric(feedbackStats.howEasyCounts.easy)
             },
             {
-              text: feedbackStats.howEasyPct.easy | default(0) | percentage(2)
+              text: metric(feedbackStats.howEasyPct.easy, "percentage")
             }
           ],
           [
@@ -272,10 +283,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.howEasyCounts.neitherEasyOrDifficult | default(0)
+              text: metric(feedbackStats.howEasyCounts.neitherEasyOrDifficult)
             },
             {
-              text: feedbackStats.howEasyPct.neitherEasyOrDifficult | default(0) | percentage(2)
+              text: metric(feedbackStats.howEasyPct.neitherEasyOrDifficult, "percentage")
             }
           ],
           [
@@ -284,10 +295,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.howEasyCounts.difficult | default(0)
+              text: metric(feedbackStats.howEasyCounts.difficult)
             },
             {
-              text: feedbackStats.howEasyPct.difficult | default(0) | percentage(2)
+              text: metric(feedbackStats.howEasyPct.difficult, "percentage")
             }
           ],
           [
@@ -296,10 +307,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.howEasyCounts.veryDifficult | default(0)
+              text: metric(feedbackStats.howEasyCounts.veryDifficult)
             },
             {
-              text: feedbackStats.howEasyPct.veryDifficult | default(0) | percentage(2)
+              text: metric(feedbackStats.howEasyPct.veryDifficult, "percentage")
             }
           ],
           [
@@ -308,7 +319,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.howEasyCounts.notAnswered | default(0)
+              text: metric(feedbackStats.howEasyCounts.notAnswered)
             },
             {
               text: ""
@@ -339,10 +350,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.gettingSupportCounts.yes | default(0)
+              text: metric(feedbackStats.gettingSupportCounts.yes)
             },
             {
-              text: feedbackStats.gettingSupportPct.yes | default(0) | percentage(2)
+              text: metric(feedbackStats.gettingSupportPct.yes, "percentage")
             }
           ],
            [
@@ -351,10 +362,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.gettingSupportCounts.no | default(0)
+              text: metric(feedbackStats.gettingSupportCounts.no)
             },
             {
-              text: feedbackStats.gettingSupportPct.no | default(0) | percentage(2)
+              text: metric(feedbackStats.gettingSupportPct.no, "percentage")
             }
           ],
            [
@@ -363,7 +374,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.gettingSupportCounts.notAnswered | default(0)
+              text: metric(feedbackStats.gettingSupportCounts.notAnswered)
             },
             {
               text: ""
@@ -394,10 +405,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.helpsFeelSupportedCounts.yes | default(0)
+              text: metric(feedbackStats.helpsFeelSupportedCounts.yes)
             },
             {
-              text: feedbackStats.helpsFeelSupportedPct.yes | default(0) | percentage(2)
+              text: metric(feedbackStats.helpsFeelSupportedPct.yes, "percentage")
             }
           ],
            [
@@ -406,10 +417,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.helpsFeelSupportedCounts.no | default(0)
+              text: metric(feedbackStats.helpsFeelSupportedCounts.no)
             },
             {
-              text: feedbackStats.helpsFeelSupportedPct.no | default(0) | percentage(2)
+              text: metric(feedbackStats.helpsFeelSupportedPct.no, "percentage")
             }
           ],
            [
@@ -418,7 +429,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.helpsFeelSupportedCounts.notAnswered | default(0)
+              text: metric(feedbackStats.helpsFeelSupportedCounts.notAnswered)
             },
             {
               text: ""
@@ -449,10 +460,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.lessContactNeededCounts.yes | default(0)
+              text: metric(feedbackStats.lessContactNeededCounts.yes)
             },
             {
-              text: feedbackStats.lessContactNeededPct.yes | default(0) | percentage(2)
+              text: metric(feedbackStats.lessContactNeededPct.yes, "percentage")
             }
           ],
            [
@@ -461,10 +472,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.lessContactNeededCounts.no | default(0)
+              text: metric(feedbackStats.lessContactNeededCounts.no)
             },
             {
-              text: feedbackStats.lessContactNeededPct.no | default(0) | percentage(2)
+              text: metric(feedbackStats.lessContactNeededPct.no, "percentage")
             }
           ],
            [
@@ -473,7 +484,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.lessContactNeededCounts.notAnswered | default(0)
+              text: metric(feedbackStats.lessContactNeededCounts.notAnswered)
             },
             {
               text: ""
@@ -504,10 +515,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.findingOutAboutCheckIns | default(0)
+              text: metric(feedbackStats.improvementsCounts.findingOutAboutCheckIns)
             },
             {
-              text: feedbackStats.improvementsPct.findingOutAboutCheckIns | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.findingOutAboutCheckIns, "percentage")
             }
           ],
           [
@@ -516,10 +527,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.beingSignedUpToCheckIns | default(0)
+              text: metric(feedbackStats.improvementsCounts.beingSignedUpToCheckIns)
             },
             {
-              text: feedbackStats.improvementsPct.beingSignedUpToCheckIns | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.beingSignedUpToCheckIns, "percentage")
             }
           ],
           [
@@ -528,10 +539,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.textOrEmailNotifications | default(0)
+              text: metric(feedbackStats.improvementsCounts.textOrEmailNotifications)
             },
             {
-              text: feedbackStats.improvementsPct.textOrEmailNotifications | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.textOrEmailNotifications, "percentage")
             }
           ],
           [
@@ -540,10 +551,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.checkInQuestions | default(0)
+              text: metric(feedbackStats.improvementsCounts.checkInQuestions)
             },
             {
-              text: feedbackStats.improvementsPct.checkInQuestions | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.checkInQuestions, "percentage")
             }
           ],
           [
@@ -552,10 +563,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.takingAVideo | default(0)
+              text: metric(feedbackStats.improvementsCounts.takingAVideo)
             },
             {
-              text: feedbackStats.improvementsPct.takingAVideo | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.takingAVideo, "percentage")
             }
           ],
           [
@@ -564,10 +575,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.gettingHelp | default(0)
+              text: metric(feedbackStats.improvementsCounts.gettingHelp)
             },
             {
-              text: feedbackStats.improvementsPct.gettingHelp | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.gettingHelp, "percentage")
             }
           ],
           [
@@ -576,10 +587,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.whatHappenedAfterAskingForSupport | default(0)
+              text: metric(feedbackStats.improvementsCounts.whatHappenedAfterAskingForSupport)
             },
             {
-              text: feedbackStats.improvementsPct.whatHappenedAfterAskingForSupport | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.whatHappenedAfterAskingForSupport, "percentage")
             }
           ],
           [
@@ -588,10 +599,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.whatHappenedAfterAskingForContact | default(0)
+              text: metric(feedbackStats.improvementsCounts.whatHappenedAfterAskingForContact)
             },
             {
-              text: feedbackStats.improvementsPct.whatHappenedAfterAskingForContact | percentage(2)
+              text: metric(feedbackStats.improvementsPct.whatHappenedAfterAskingForContact, "percentage")
             }
           ],
           [
@@ -600,10 +611,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.somethingElse | default(0)
+              text: metric(feedbackStats.improvementsCounts.somethingElse)
             },
             {
-              text: feedbackStats.improvementsPct.somethingElse | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.somethingElse, "percentage")
             }
           ],
           [
@@ -612,10 +623,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.nothingNeedsImproving | default(0)
+              text: metric(feedbackStats.improvementsCounts.nothingNeedsImproving)
             },
             {
-              text: feedbackStats.improvementsPct.nothingNeedsImproving | default(0) | percentage(2)
+              text: metric(feedbackStats.improvementsPct.nothingNeedsImproving, "percentage")
             }
           ],
           [
@@ -624,7 +635,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: feedbackStats.improvementsCounts.notAnswered | default(0)
+              text: metric(feedbackStats.improvementsCounts.notAnswered)
             },
             {
               text: ""

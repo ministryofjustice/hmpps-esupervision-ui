@@ -33,7 +33,7 @@ export interface V2Stats {
 }
 
 export interface V2FeedbackStats {
-  feedbackTotal: number
+  feedbackTotal?: number
   howEasyCounts: Partial<Record<HowEasy, number>>
   howEasyPct: Partial<Record<HowEasy, number>>
   gettingSupportCounts: Partial<Record<GettingSupport, number>>

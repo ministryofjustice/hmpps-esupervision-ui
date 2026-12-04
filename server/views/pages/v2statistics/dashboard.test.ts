@@ -171,7 +171,11 @@ describe('v2statistics dashboard view', () => {
       ])
       expect(tableRows(html, 'Type of additional questions added')).toEqual([
         ['Number of check ins that include only write your own questions', 'Not available', 'Not available'],
-        ['Number of check ins that include write your own and fill in the blank questions', 'Not available', 'Not available'],
+        [
+          'Number of check ins that include write your own and fill in the blank questions',
+          'Not available',
+          'Not available',
+        ],
         ['Number of check ins that include only fill in the blank questions', 'Not available', 'Not available'],
       ])
     })

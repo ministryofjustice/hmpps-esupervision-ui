@@ -125,7 +125,6 @@ const getRegionOptionsForError = async (req: Request, endDefault: YearMonth) => 
 const getMonthRangeFromQuery = async (
   req: Request,
   res: Response,
-  fromProviderDashboard?: boolean,
 ): Promise<{ monthFrom: YearMonth; monthTo: YearMonth; region?: string } | null> => {
   const endDefault = toMonthValue(new Date()) // current month
   const parsed = monthRangeFromQuerySchema(endDefault).safeParse(req.query)
@@ -134,15 +133,13 @@ const getMonthRangeFromQuery = async (
     return parsed.data
   }
 
-  const dashboardName = fromProviderDashboard ? 'providerDashboard' : 'dashboard'
-
-  res.render(`pages/v2statistics/${dashboardName}`, {
+  res.render('pages/v2statistics/dashboard', {
     ...formatUpdatedAt(new Date()),
     hideFeedbackLink: true,
     // Keep the months the user picked, so they can see what to fix
     fromMonthOptions: buildMonthOptions(asOptionalQueryString(req.query.monthFrom) ?? START_DEFAULT),
     toMonthOptions: buildMonthOptions(asOptionalQueryString(req.query.monthTo) ?? endDefault),
-    ...(fromProviderDashboard ? {} : { regionOptions: await getRegionOptionsForError(req, endDefault) }),
+    regionOptions: await getRegionOptionsForError(req, endDefault),
     filtersApplied: true,
     errors: {
       monthRange: parsed.error.issues[0]?.message ?? "The 'From' month must be before the 'To' month",
@@ -160,7 +157,7 @@ const formatUpdatedAt = (updatedAt: string | number | Date) => {
   }
 }
 
-export const renderV2stats: RequestHandler = async (req, res, next) => {
+const renderV2stats: RequestHandler = async (req, res, next) => {
   try {
     const monthRange = await getMonthRangeFromQuery(req, res)
     if (!monthRange) {
@@ -190,25 +187,4 @@ export const renderV2stats: RequestHandler = async (req, res, next) => {
   }
 }
 
-export const renderV2statsByProvider: RequestHandler = async (req, res, next) => {
-  try {
-    const monthRange = await getMonthRangeFromQuery(req, res, true)
-    if (!monthRange) {
-      return
-    }
-
-    const { monthFrom, monthTo } = monthRange
-
-    const response: V2StatsResponse = await getV2Stats(monthFrom, monthTo)
-    const { total, providers } = response
-
-    res.render('pages/v2statistics/providerDashboard', {
-      ...buildCommonViewModel(monthFrom, monthTo, total.updatedAt),
-      filtersApplied: Object.keys(req.query).length > 0,
-      totalStats: total,
-      providerStats: providers,
-    })
-  } catch (error) {
-    next(error)
-  }
-}
+export default renderV2stats

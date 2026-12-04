@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { renderV2stats, renderV2statsByProvider } from './v2statisticsController'
+import renderV2stats from './v2statisticsController'
 import { services } from '../services'
 import { V2StatsResponse } from '../data/models/v2stats'
 
@@ -354,78 +354,6 @@ describe('v2statisticsController', () => {
       mockGetV2StatsBetweenDateRange.mockRejectedValue(error)
 
       await renderV2stats(mockReq, mockRes, mockNext)
-
-      expect(mockNext).toHaveBeenCalledWith(error)
-      expect(mockRes.render).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('renderV2statsByProvider', () => {
-    const mockNext = jest.fn()
-
-    const mockRes = {
-      render: jest.fn(),
-    } as any
-
-    it('uses query months, fetches stats, and renders provider dashboard with totals + providerStats', async () => {
-      const mockReq = { query: { monthFrom: '2025-08', monthTo: '2026-02' } } as any
-      mockGetV2StatsBetweenDateRange.mockResolvedValue(v2stats)
-
-      await renderV2statsByProvider(mockReq, mockRes, mockNext)
-
-      expect(mockGetV2StatsBetweenDateRange).toHaveBeenCalledWith('2025-08', '2026-03')
-
-      expect(mockRes.render).toHaveBeenCalledWith(
-        'pages/v2statistics/providerDashboard',
-        expect.objectContaining({
-          date: expectedDate,
-          time: expectedTime,
-          hideFeedbackLink: true,
-          monthFrom: mockReq.query.monthFrom,
-          monthTo: mockReq.query.monthTo,
-          fromMonthOptions: expect.any(Array),
-          toMonthOptions: expect.any(Array),
-          totalStats: v2stats.total,
-          providerStats: v2stats.providers,
-        }),
-      )
-
-      const renderArg = (mockRes.render as jest.Mock).mock.calls[0][1]
-      expect(renderArg.fromMonthOptions).toHaveLength(7)
-      expect(renderArg.toMonthOptions).toHaveLength(7)
-
-      expect(mockNext).not.toHaveBeenCalled()
-    })
-
-    it("renders validation error when 'From' month is after 'To' month, and does not call the service", async () => {
-      const mockReq = { query: { monthFrom: '2026-03', monthTo: '2026-02' } } as any
-
-      await renderV2statsByProvider(mockReq, mockRes, mockNext)
-
-      expect(mockGetV2StatsBetweenDateRange).not.toHaveBeenCalled()
-
-      expect(mockRes.render).toHaveBeenCalledWith(
-        'pages/v2statistics/providerDashboard',
-        expect.objectContaining({
-          hideFeedbackLink: true,
-          fromMonthOptions: expect.any(Array),
-          toMonthOptions: expect.any(Array),
-          errors: {
-            monthRange: "The 'From' month must be before the 'To' month",
-          },
-        }),
-      )
-
-      expect(mockNext).not.toHaveBeenCalled()
-    })
-
-    it('calls next with error when service throws', async () => {
-      const mockReq = { query: { monthFrom: '2025-08', monthTo: '2026-02' } } as any
-      const error = new Error('Boom')
-
-      mockGetV2StatsBetweenDateRange.mockRejectedValue(error)
-
-      await renderV2statsByProvider(mockReq, mockRes, mockNext)
 
       expect(mockNext).toHaveBeenCalledWith(error)
       expect(mockRes.render).not.toHaveBeenCalled()

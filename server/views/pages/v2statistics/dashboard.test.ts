@@ -69,19 +69,19 @@ describe('v2statistics dashboard view', () => {
     ])
   })
 
-  it('displays zeros for the new questions when their maps are empty', async () => {
+  it('displays Not available for the new questions when their maps are empty', async () => {
     const html = await render({ feedbackStats: emptyFeedbackStats })
 
     const expected = [
-      ['Yes', '0', '0.00%'],
-      ['No', '0', '0.00%'],
-      ['Not answered', '0', ''],
+      ['Yes', 'Not available', 'Not available'],
+      ['No', 'Not available', 'Not available'],
+      ['Not answered', 'Not available', ''],
     ]
     expect(tableRows(html, HELPS_FEEL_SUPPORTED)).toEqual(expected)
     expect(tableRows(html, LESS_CONTACT_NEEDED)).toEqual(expected)
   })
 
-  it('displays zeros for the new questions when their maps are missing', async () => {
+  it('displays Not available for the new questions when their maps are missing', async () => {
     const html = await render({
       feedbackStats: {
         ...emptyFeedbackStats,
@@ -92,8 +92,8 @@ describe('v2statistics dashboard view', () => {
       },
     })
 
-    expect(tableRows(html, HELPS_FEEL_SUPPORTED)[0]).toEqual(['Yes', '0', '0.00%'])
-    expect(tableRows(html, LESS_CONTACT_NEEDED)[0]).toEqual(['Yes', '0', '0.00%'])
+    expect(tableRows(html, HELPS_FEEL_SUPPORTED)[0]).toEqual(['Yes', 'Not available', 'Not available'])
+    expect(tableRows(html, LESS_CONTACT_NEEDED)[0]).toEqual(['Yes', 'Not available', 'Not available'])
   })
 
   describe('dashboard layout', () => {
@@ -159,24 +159,28 @@ describe('v2statistics dashboard view', () => {
       expect(html).toContain('<span class="govuk-visually-hidden">Additional </span>Questions')
     })
 
-    it('shows the additional questions tables with zeros until the data is available', async () => {
+    it('shows the additional questions tables with Not available for missing data', async () => {
       const html = await render({ stats, feedbackStats: emptyFeedbackStats })
 
       expect(tableRows(html, 'Check ins with additional questions')).toEqual([
-        ['Number of check ins that include additional questions', '0', '0.00%'],
-        ['Number of check ins that don’t include additional questions', '0', '0.00%'],
-        ['Number of check ins with 1 additional question', '0', '0.00%'],
-        ['Number of check ins with 2 additional questions', '0', '0.00%'],
-        ['Number of check ins with 3 additional questions', '0', '0.00%'],
+        ['Number of check ins that include additional questions', 'Not available', 'Not available'],
+        ['Number of check ins that don’t include additional questions', 'Not available', 'Not available'],
+        ['Number of check ins with 1 additional question', 'Not available', 'Not available'],
+        ['Number of check ins with 2 additional questions', 'Not available', 'Not available'],
+        ['Number of check ins with 3 additional questions', 'Not available', 'Not available'],
       ])
       expect(tableRows(html, 'Type of additional questions added')).toEqual([
-        ['Number of check ins that include only write your own questions', '0', '0.00%'],
-        ['Number of check ins that include write your own and fill in the blank questions', '0', '0.00%'],
-        ['Number of check ins that include only fill in the blank questions', '0', '0.00%'],
+        ['Number of check ins that include only write your own questions', 'Not available', 'Not available'],
+        [
+          'Number of check ins that include write your own and fill in the blank questions',
+          'Not available',
+          'Not available',
+        ],
+        ['Number of check ins that include only fill in the blank questions', 'Not available', 'Not available'],
       ])
     })
 
-    it('shows 0 rather than a blank when a value is missing', async () => {
+    it('shows Not available for a missing total and leaves inapplicable percentages blank', async () => {
       const html = await render({
         stats: { ...stats, delayedSubmissions: undefined },
         feedbackStats: emptyFeedbackStats,
@@ -184,9 +188,36 @@ describe('v2statistics dashboard view', () => {
 
       expect(tableRows(html, 'How long it takes people to complete check ins')).toContainEqual([
         'Number of check ins taking over 12 hours to complete',
-        '0',
+        'Not available',
         '',
       ])
+    })
+
+    it('keeps genuine zeros and treats null values as missing', async () => {
+      const html = await render({
+        stats: {
+          ...stats,
+          completedCheckins: 0,
+          pctCompletedCheckins: 0,
+          notCompletedOnTime: null,
+          pctExpiredCheckins: null,
+          medianHoursToComplete: 0,
+        },
+        feedbackStats: { ...emptyFeedbackStats, gettingSupportCounts: { yes: 0 }, gettingSupportPct: { yes: 0 } },
+      })
+
+      expect(tableRows(html, 'Number of check ins completed and missed')).toEqual([
+        ['Number of check ins completed', '0', '0.00%'],
+        ['Number of check ins missed', 'Not available', 'Not available'],
+      ])
+      expect(tableRows(html, 'How long it takes people to complete check ins')).toContainEqual([
+        'Median time to complete check ins',
+        '0h 0m 0s',
+        '',
+      ])
+      expect(tableRows(html, GETTING_SUPPORT)[0]).toEqual(['Yes', '0', '0.00%'])
+      expect(textOf(html)).toContain('0 check ins completed')
+      expect(textOf(html)).toContain('Not available check ins missed')
     })
 
     it('shows each theme with the tables from the designs', async () => {
@@ -213,14 +244,14 @@ describe('v2statistics dashboard view', () => {
         ]),
       )
       expect(tableRows(html, 'Number of check ins completed and missed')).toEqual([
-        ['Number of check ins completed', '1843', '0.00%'],
-        ['Number of check ins missed', '342', '0.00%'],
+        ['Number of check ins completed', '1843', 'Not available'],
+        ['Number of check ins missed', '342', 'Not available'],
       ])
       expect(tableRows(html, 'What devices people on probation use')).toEqual([
-        ['Smartphone', '0', '0.00%'],
-        ['Tablet', '0', '0.00%'],
-        ['Desktop or laptop', '0', '0.00%'],
-        ['Data missing', '0', '0.00%'],
+        ['Smartphone', 'Not available', 'Not available'],
+        ['Tablet', 'Not available', 'Not available'],
+        ['Desktop or laptop', 'Not available', 'Not available'],
+        ['Data missing', 'Not available', 'Not available'],
       ])
     })
 

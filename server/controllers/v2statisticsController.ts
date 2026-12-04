@@ -29,7 +29,7 @@ const getFeedbackStats = (v2Stats: V2StatsWithFeedback): V2FeedbackStats => {
   } = v2Stats
 
   return {
-    feedbackTotal: feedbackTotal ?? 0,
+    feedbackTotal,
     howEasyCounts: howEasyCounts ?? {},
     howEasyPct: howEasyPct ?? {},
     gettingSupportCounts: gettingSupportCounts ?? {},

@@ -125,12 +125,12 @@ describe('v2statistics dashboard view', () => {
       activeUsers: 780,
       inactiveUsers: 34,
     }
-    it('shows the percentage on the signed-up row and uses the Scheduling check ins heading', async () => {
+    it('shows signed up first, the active percentage on the active row, and uses the Scheduling check ins heading', async () => {
       const html = await render({ stats: { ...stats, pctSignedUpOfTotal: 0.25, pctActiveUsers: 0.78 } })
 
       expect(tableRows(html, 'People signed up and using the service')).toEqual([
-        ['Number of people actively using the service', '780', ''],
-        ['Number of people signed up to the service', '1001', '25.00%'],
+        ['Number of people signed up to the service', '1001', ''],
+        ['Number of people actively using the service', '780', '78.00%'],
       ])
       expect(html).toMatch(/<h2[^>]*>\s*Scheduling check ins<span/)
     })

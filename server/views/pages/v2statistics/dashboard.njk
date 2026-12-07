@@ -134,8 +134,8 @@
   {% set serviceUsePanel %}
     {{ themeHeading("How the service is used", 1) }}
     {{ statsTable("People signed up and using the service", "Percentage of people", [
-      ["Number of people actively using the service", stats.activeUsers],
-      ["Number of people signed up to the service", stats.signedUp, stats.pctSignedUpOfTotal]
+      ["Number of people signed up to the service", stats.signedUp],
+      ["Number of people actively using the service", stats.activeUsers, stats.pctActiveUsers]
     ]) }}
     {{ statsTable("Number of check ins completed and missed", "Percentage of delivered check ins", [
       ["Number of check ins completed", stats.completedCheckins, stats.pctCompletedCheckins],

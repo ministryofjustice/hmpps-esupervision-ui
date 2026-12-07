@@ -10,6 +10,7 @@ import {
 } from '../data/models/v2stats'
 import { buildMonthOptions, toMonthValue } from '../utils/statsDateFiltering'
 import { advanceMonths } from '../utils/utils'
+import logger from '../../logger'
 
 const START_DEFAULT: YearMonth = '2025-08'
 
@@ -170,9 +171,15 @@ const renderV2stats: RequestHandler = async (req, res, next) => {
     const selectedProvider = providers.find(provider => provider.providerCode === monthRange.region)
     const endDefault = toMonthValue(new Date())
     const availableRegions = new Map(providers.map(provider => [provider.providerCode, provider]))
-    if (monthFrom !== START_DEFAULT || monthTo !== endDefault) {
-      const { providers: defaultProviders } = await getV2Stats(START_DEFAULT, endDefault)
-      defaultProviders.forEach(provider => availableRegions.set(provider.providerCode, provider))
+    // Only needed to keep a region that has no data for the filtered dates selectable. If the lookup fails
+    // the dashboard still renders with the regions from the first response.
+    if (monthRange.region && !selectedProvider && (monthFrom !== START_DEFAULT || monthTo !== endDefault)) {
+      try {
+        const { providers: defaultProviders } = await getV2Stats(START_DEFAULT, endDefault)
+        defaultProviders.forEach(provider => availableRegions.set(provider.providerCode, provider))
+      } catch (error) {
+        logger.warn(`Unable to look up regions for the default date range: ${(error as Error).message}`)
+      }
     }
     const region = monthRange.region && availableRegions.get(monthRange.region)?.providerCode
 

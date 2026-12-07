@@ -236,7 +236,7 @@ describe('v2statisticsController', () => {
       expect(mockNext).not.toHaveBeenCalled()
     })
 
-    it('defaults missing feedback maps to empty objects, e.g. for periods before the new questions existed', async () => {
+    it('preserves missing feedback maps, e.g. for periods before the new questions existed', async () => {
       const mockReq = { query: { monthFrom: '2025-08', monthTo: '2025-09' } } as any
       const historicTotal = { ...v2stats.total }
       delete historicTotal.helpsFeelSupportedCounts
@@ -252,10 +252,10 @@ describe('v2statisticsController', () => {
         expect.objectContaining({
           gettingSupportCounts: v2stats.total.gettingSupportCounts,
           gettingSupportPct: v2stats.total.gettingSupportPct,
-          helpsFeelSupportedCounts: {},
-          helpsFeelSupportedPct: {},
-          lessContactNeededCounts: {},
-          lessContactNeededPct: {},
+          helpsFeelSupportedCounts: undefined,
+          helpsFeelSupportedPct: undefined,
+          lessContactNeededCounts: undefined,
+          lessContactNeededPct: undefined,
         }),
       )
       expect(mockNext).not.toHaveBeenCalled()
@@ -332,6 +332,24 @@ describe('v2statisticsController', () => {
           { value: 'FAKEPROVIDER', text: 'Fakeville', selected: true },
         ]),
       )
+    })
+
+    it('keeps the selected region when it has no data for the filtered dates', async () => {
+      const mockReq = { query: { monthFrom: '2025-12', monthTo: '2025-12', region: 'FAKEPROVIDER' } } as any
+      mockGetV2StatsBetweenDateRange
+        .mockResolvedValueOnce({ ...v2stats, providers: [v2stats.providers[0]] })
+        .mockResolvedValueOnce(v2stats)
+
+      await renderV2stats(mockReq, mockRes, mockNext)
+
+      expect(mockGetV2StatsBetweenDateRange).toHaveBeenNthCalledWith(1, '2025-12', '2026-01')
+      expect(mockGetV2StatsBetweenDateRange).toHaveBeenNthCalledWith(2, '2025-08', '2026-03')
+      const props = (mockRes.render as jest.Mock).mock.calls[0][1]
+      expect(props.regionOptions).toContainEqual({ value: 'FAKEPROVIDER', text: 'Fakeville', selected: true })
+      expect(props.regionOptions).toContainEqual({ value: '', text: 'All regions', selected: false })
+      expect(props.stats).toBeUndefined()
+      expect(props.noRegionData).toBe(true)
+      expect(props.feedbackAvailable).toBe(false)
     })
 
     it.each([['UNKNOWN'], [''], ['<script>']])('falls back to all regions when region is %p', async region => {

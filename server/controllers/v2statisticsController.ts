@@ -13,7 +13,7 @@ import { advanceMonths } from '../utils/utils'
 
 const START_DEFAULT: YearMonth = '2025-08'
 
-const getFeedbackStats = (v2Stats: V2StatsWithFeedback): V2FeedbackStats => {
+const getFeedbackStats = (v2Stats: V2StatsWithFeedback): Partial<V2FeedbackStats> => {
   const {
     feedbackTotal,
     howEasyCounts,
@@ -30,20 +30,18 @@ const getFeedbackStats = (v2Stats: V2StatsWithFeedback): V2FeedbackStats => {
 
   return {
     feedbackTotal,
-    howEasyCounts: howEasyCounts ?? {},
-    howEasyPct: howEasyPct ?? {},
-    gettingSupportCounts: gettingSupportCounts ?? {},
-    gettingSupportPct: gettingSupportPct ?? {},
-    helpsFeelSupportedCounts: helpsFeelSupportedCounts ?? {},
-    helpsFeelSupportedPct: helpsFeelSupportedPct ?? {},
-    lessContactNeededCounts: lessContactNeededCounts ?? {},
-    lessContactNeededPct: lessContactNeededPct ?? {},
-    improvementsCounts: improvementsCounts ?? {},
-    improvementsPct: improvementsPct ?? {},
+    howEasyCounts,
+    howEasyPct,
+    gettingSupportCounts,
+    gettingSupportPct,
+    helpsFeelSupportedCounts,
+    helpsFeelSupportedPct,
+    lessContactNeededCounts,
+    lessContactNeededPct,
+    improvementsCounts,
+    improvementsPct,
   }
 }
-
-const emptyFeedbackStats = (): V2FeedbackStats => getFeedbackStats({} as V2StatsWithFeedback)
 
 const buildRegionOptions = (providers: V2ProviderStats[], selectedRegion?: string) => [
   { value: '', text: 'All regions', selected: !selectedRegion },
@@ -170,17 +168,24 @@ const renderV2stats: RequestHandler = async (req, res, next) => {
     const { total, providers } = response
 
     const selectedProvider = providers.find(provider => provider.providerCode === monthRange.region)
-    const region = selectedProvider?.providerCode
+    const endDefault = toMonthValue(new Date())
+    const availableRegions = new Map(providers.map(provider => [provider.providerCode, provider]))
+    if (monthFrom !== START_DEFAULT || monthTo !== endDefault) {
+      const { providers: defaultProviders } = await getV2Stats(START_DEFAULT, endDefault)
+      defaultProviders.forEach(provider => availableRegions.set(provider.providerCode, provider))
+    }
+    const region = monthRange.region && availableRegions.get(monthRange.region)?.providerCode
 
     // Feedback is only reported nationally, so it can't be broken down by region yet
     res.render('pages/v2statistics/dashboard', {
       ...buildCommonViewModel(monthFrom, monthTo, (selectedProvider ?? total).updatedAt),
       region,
-      regionOptions: buildRegionOptions(providers, region),
+      regionOptions: buildRegionOptions([...availableRegions.values()], region),
+      noRegionData: Boolean(region && !selectedProvider),
       filtersApplied: Object.keys(req.query).length > 0,
-      feedbackStats: selectedProvider ? emptyFeedbackStats() : getFeedbackStats(total),
-      feedbackAvailable: !selectedProvider,
-      stats: selectedProvider ?? total,
+      feedbackStats: region ? {} : getFeedbackStats(total),
+      feedbackAvailable: !region,
+      stats: region ? selectedProvider : total,
     })
   } catch (error) {
     next(error)

@@ -25,6 +25,14 @@
   {%- endif -%}
 {%- endmacro %}
 
+{% macro breakdownMetric(breakdown, key, format) -%}
+  {%- if breakdown == null -%}
+    {{ metric(null) }}
+  {%- else -%}
+    {{ metric(breakdown[key] | default(0), format) }}
+  {%- endif -%}
+{%- endmacro %}
+
 {#
   A theme table with a row label column, a value column and an optional percentage column.
   rows: [label, value] or [label, value, percentage]. A row without a percentage leaves that cell empty.
@@ -95,7 +103,9 @@
   }) }}
 
 
-  {% if not errors %}
+  {% if noRegionData %}
+    <div class="govuk-inset-text">There is no data available for the selected region and date range.</div>
+  {% elif not errors %}
   <h2 class="govuk-heading-m">Key data at a glance</h2>
   {% set keyData = [
     { value: stats.completedCheckins, text: "check ins completed" },
@@ -124,8 +134,8 @@
   {% set serviceUsePanel %}
     {{ themeHeading("How the service is used", 1) }}
     {{ statsTable("People signed up and using the service", "Percentage of people", [
-      ["Number of people actively using the service", stats.activeUsers, stats.pctActiveUsers],
-      ["Number of people signed up to the service", stats.signedUp]
+      ["Number of people actively using the service", stats.activeUsers],
+      ["Number of people signed up to the service", stats.signedUp, stats.pctSignedUpOfTotal]
     ]) }}
     {{ statsTable("Number of check ins completed and missed", "Percentage of delivered check ins", [
       ["Number of check ins completed", stats.completedCheckins, stats.pctCompletedCheckins],
@@ -162,7 +172,7 @@
   {% endset %}
 
   {% set schedulingPanel %}
-    {{ themeHeading("How check ins are scheduled", 3) }}
+    {{ themeHeading("Scheduling check ins", 3) }}
     {{ statsTable("Frequency of check ins", "Percentage of people signed up", [
       ["Number of people scheduled to check in weekly", stats.scheduledWeekly, stats.pctScheduledWeekly],
       ["Number of people scheduled to check in every 2 weeks", stats.scheduledEvery2Weeks, stats.pctScheduledEvery2Weeks],
@@ -202,10 +212,10 @@
   {% set deviceUsePanel %}
     {{ themeHeading("Device use", 6) }}
     {{ statsTable("What devices people on probation use", "Percentage of completed check ins", [
-      ["Smartphone", stats.deviceCounts.smartphone, stats.devicePct.smartphone],
-      ["Tablet", stats.deviceCounts.tablet, stats.devicePct.tablet],
-      ["Desktop or laptop", stats.deviceCounts.desktopOrLaptop, stats.devicePct.desktopOrLaptop],
-      ["Data missing", stats.deviceCounts.dataMissing, stats.devicePct.dataMissing]
+      ["Smartphone", (stats.deviceCounts.smartphone | default(0) if stats.deviceCounts != null else null), (stats.devicePct.smartphone | default(0) if stats.devicePct != null else null)],
+      ["Tablet", (stats.deviceCounts.tablet | default(0) if stats.deviceCounts != null else null), (stats.devicePct.tablet | default(0) if stats.devicePct != null else null)],
+      ["Desktop or laptop", (stats.deviceCounts.desktopOrLaptop | default(0) if stats.deviceCounts != null else null), (stats.devicePct.desktopOrLaptop | default(0) if stats.devicePct != null else null)],
+      ["Data missing", (stats.deviceCounts.dataMissing | default(0) if stats.deviceCounts != null else null), (stats.devicePct.dataMissing | default(0) if stats.devicePct != null else null)]
     ]) }}
   {% endset %}
 
@@ -259,10 +269,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.howEasyCounts.veryEasy)
+              text: breakdownMetric(feedbackStats.howEasyCounts, "veryEasy")
             },
             {
-              text: metric(feedbackStats.howEasyPct.veryEasy, "percentage")
+              text: breakdownMetric(feedbackStats.howEasyPct, "veryEasy", "percentage")
             }
           ],
           [
@@ -271,10 +281,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.howEasyCounts.easy)
+              text: breakdownMetric(feedbackStats.howEasyCounts, "easy")
             },
             {
-              text: metric(feedbackStats.howEasyPct.easy, "percentage")
+              text: breakdownMetric(feedbackStats.howEasyPct, "easy", "percentage")
             }
           ],
           [
@@ -283,10 +293,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.howEasyCounts.neitherEasyOrDifficult)
+              text: breakdownMetric(feedbackStats.howEasyCounts, "neitherEasyOrDifficult")
             },
             {
-              text: metric(feedbackStats.howEasyPct.neitherEasyOrDifficult, "percentage")
+              text: breakdownMetric(feedbackStats.howEasyPct, "neitherEasyOrDifficult", "percentage")
             }
           ],
           [
@@ -295,10 +305,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.howEasyCounts.difficult)
+              text: breakdownMetric(feedbackStats.howEasyCounts, "difficult")
             },
             {
-              text: metric(feedbackStats.howEasyPct.difficult, "percentage")
+              text: breakdownMetric(feedbackStats.howEasyPct, "difficult", "percentage")
             }
           ],
           [
@@ -307,10 +317,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.howEasyCounts.veryDifficult)
+              text: breakdownMetric(feedbackStats.howEasyCounts, "veryDifficult")
             },
             {
-              text: metric(feedbackStats.howEasyPct.veryDifficult, "percentage")
+              text: breakdownMetric(feedbackStats.howEasyPct, "veryDifficult", "percentage")
             }
           ],
           [
@@ -319,7 +329,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.howEasyCounts.notAnswered)
+              text: breakdownMetric(feedbackStats.howEasyCounts, "notAnswered")
             },
             {
               text: ""
@@ -350,10 +360,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.gettingSupportCounts.yes)
+              text: breakdownMetric(feedbackStats.gettingSupportCounts, "yes")
             },
             {
-              text: metric(feedbackStats.gettingSupportPct.yes, "percentage")
+              text: breakdownMetric(feedbackStats.gettingSupportPct, "yes", "percentage")
             }
           ],
            [
@@ -362,10 +372,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.gettingSupportCounts.no)
+              text: breakdownMetric(feedbackStats.gettingSupportCounts, "no")
             },
             {
-              text: metric(feedbackStats.gettingSupportPct.no, "percentage")
+              text: breakdownMetric(feedbackStats.gettingSupportPct, "no", "percentage")
             }
           ],
            [
@@ -374,7 +384,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.gettingSupportCounts.notAnswered)
+              text: breakdownMetric(feedbackStats.gettingSupportCounts, "notAnswered")
             },
             {
               text: ""
@@ -405,10 +415,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.helpsFeelSupportedCounts.yes)
+              text: breakdownMetric(feedbackStats.helpsFeelSupportedCounts, "yes")
             },
             {
-              text: metric(feedbackStats.helpsFeelSupportedPct.yes, "percentage")
+              text: breakdownMetric(feedbackStats.helpsFeelSupportedPct, "yes", "percentage")
             }
           ],
            [
@@ -417,10 +427,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.helpsFeelSupportedCounts.no)
+              text: breakdownMetric(feedbackStats.helpsFeelSupportedCounts, "no")
             },
             {
-              text: metric(feedbackStats.helpsFeelSupportedPct.no, "percentage")
+              text: breakdownMetric(feedbackStats.helpsFeelSupportedPct, "no", "percentage")
             }
           ],
            [
@@ -429,7 +439,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.helpsFeelSupportedCounts.notAnswered)
+              text: breakdownMetric(feedbackStats.helpsFeelSupportedCounts, "notAnswered")
             },
             {
               text: ""
@@ -460,10 +470,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.lessContactNeededCounts.yes)
+              text: breakdownMetric(feedbackStats.lessContactNeededCounts, "yes")
             },
             {
-              text: metric(feedbackStats.lessContactNeededPct.yes, "percentage")
+              text: breakdownMetric(feedbackStats.lessContactNeededPct, "yes", "percentage")
             }
           ],
            [
@@ -472,10 +482,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.lessContactNeededCounts.no)
+              text: breakdownMetric(feedbackStats.lessContactNeededCounts, "no")
             },
             {
-              text: metric(feedbackStats.lessContactNeededPct.no, "percentage")
+              text: breakdownMetric(feedbackStats.lessContactNeededPct, "no", "percentage")
             }
           ],
            [
@@ -484,7 +494,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.lessContactNeededCounts.notAnswered)
+              text: breakdownMetric(feedbackStats.lessContactNeededCounts, "notAnswered")
             },
             {
               text: ""
@@ -515,10 +525,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.findingOutAboutCheckIns)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "findingOutAboutCheckIns")
             },
             {
-              text: metric(feedbackStats.improvementsPct.findingOutAboutCheckIns, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "findingOutAboutCheckIns", "percentage")
             }
           ],
           [
@@ -527,10 +537,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.beingSignedUpToCheckIns)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "beingSignedUpToCheckIns")
             },
             {
-              text: metric(feedbackStats.improvementsPct.beingSignedUpToCheckIns, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "beingSignedUpToCheckIns", "percentage")
             }
           ],
           [
@@ -539,10 +549,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.textOrEmailNotifications)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "textOrEmailNotifications")
             },
             {
-              text: metric(feedbackStats.improvementsPct.textOrEmailNotifications, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "textOrEmailNotifications", "percentage")
             }
           ],
           [
@@ -551,10 +561,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.checkInQuestions)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "checkInQuestions")
             },
             {
-              text: metric(feedbackStats.improvementsPct.checkInQuestions, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "checkInQuestions", "percentage")
             }
           ],
           [
@@ -563,10 +573,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.takingAVideo)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "takingAVideo")
             },
             {
-              text: metric(feedbackStats.improvementsPct.takingAVideo, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "takingAVideo", "percentage")
             }
           ],
           [
@@ -575,10 +585,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.gettingHelp)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "gettingHelp")
             },
             {
-              text: metric(feedbackStats.improvementsPct.gettingHelp, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "gettingHelp", "percentage")
             }
           ],
           [
@@ -587,10 +597,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.whatHappenedAfterAskingForSupport)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "whatHappenedAfterAskingForSupport")
             },
             {
-              text: metric(feedbackStats.improvementsPct.whatHappenedAfterAskingForSupport, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "whatHappenedAfterAskingForSupport", "percentage")
             }
           ],
           [
@@ -599,10 +609,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.whatHappenedAfterAskingForContact)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "whatHappenedAfterAskingForContact")
             },
             {
-              text: metric(feedbackStats.improvementsPct.whatHappenedAfterAskingForContact, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "whatHappenedAfterAskingForContact", "percentage")
             }
           ],
           [
@@ -611,10 +621,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.somethingElse)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "somethingElse")
             },
             {
-              text: metric(feedbackStats.improvementsPct.somethingElse, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "somethingElse", "percentage")
             }
           ],
           [
@@ -623,10 +633,10 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.nothingNeedsImproving)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "nothingNeedsImproving")
             },
             {
-              text: metric(feedbackStats.improvementsPct.nothingNeedsImproving, "percentage")
+              text: breakdownMetric(feedbackStats.improvementsPct, "nothingNeedsImproving", "percentage")
             }
           ],
           [
@@ -635,7 +645,7 @@
               classes: "govuk-!-font-weight-bold"
             },
             {
-              text: metric(feedbackStats.improvementsCounts.notAnswered)
+              text: breakdownMetric(feedbackStats.improvementsCounts, "notAnswered")
             },
             {
               text: ""

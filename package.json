@@ -163,6 +163,7 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "@jgoz/esbuild-plugin-typecheck": {
       "esbuild": "$esbuild"
     },

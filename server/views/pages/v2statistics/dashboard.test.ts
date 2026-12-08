@@ -55,17 +55,17 @@ describe('v2statistics dashboard view', () => {
     expect(tableRows(html, HELPS_FEEL_SUPPORTED)).toEqual([
       ['Yes', '3', '75.00%'],
       ['No', '1', '25.00%'],
-      ['Not answered', '2', ''],
+      ['Not answered', '2', 'No percentage'],
     ])
     expect(tableRows(html, LESS_CONTACT_NEEDED)).toEqual([
       ['Yes', '1', '33.33%'],
       ['No', '2', '66.67%'],
-      ['Not answered', '4', ''],
+      ['Not answered', '4', 'No percentage'],
     ])
     expect(tableRows(html, GETTING_SUPPORT)).toEqual([
       ['Yes', '9', '10.00%'],
       ['No', '8', '20.00%'],
-      ['Not answered', '7', ''],
+      ['Not answered', '7', 'No percentage'],
     ])
   })
 
@@ -87,11 +87,13 @@ describe('v2statistics dashboard view', () => {
   it('displays zeros for the feedback breakdowns when their maps are empty', async () => {
     const html = await render({ feedbackStats: emptyFeedbackStats })
 
-    expect(tableRows(html, 'Number of responses to the feedback form')).toEqual([['Number of responses', '0', '']])
+    expect(tableRows(html, 'Number of responses to the feedback form')).toEqual([
+      ['Number of responses', '0', 'No percentage'],
+    ])
     const expected = [
       ['Yes', '0', '0.00%'],
       ['No', '0', '0.00%'],
-      ['Not answered', '0', ''],
+      ['Not answered', '0', 'No percentage'],
     ]
     expect(tableRows(html, HELPS_FEEL_SUPPORTED)).toEqual(expected)
     expect(tableRows(html, LESS_CONTACT_NEEDED)).toEqual(expected)
@@ -129,10 +131,22 @@ describe('v2statistics dashboard view', () => {
       const html = await render({ stats: { ...stats, pctSignedUpOfTotal: 0.25, pctActiveUsers: 0.78 } })
 
       expect(tableRows(html, 'People signed up and using the service')).toEqual([
-        ['Number of people signed up to the service', '1001', ''],
+        ['Number of people signed up to the service', '1001', 'No percentage'],
         ['Number of people actively using the service', '780', '78.00%'],
       ])
       expect(html).toMatch(/<h2[^>]*>\s*Scheduling check ins<span/)
+    })
+
+    it('has no empty table headers or cells, so screen readers never read blank', async () => {
+      const html = await render({ stats: { ...stats, pctActiveUsers: 0.78 }, feedbackStats: emptyFeedbackStats })
+      const cells = (html.match(/<t[hd]\b[\s\S]*?<\/t[hd]>/g) ?? []).map((cell: string) =>
+        cell.replace(/<[^>]+>/g, '').trim(),
+      )
+
+      expect(cells.length).toBeGreaterThan(0)
+      expect(cells.filter((text: string) => text === '')).toEqual([])
+      expect(html).toContain('<span class="govuk-visually-hidden">Measure</span>')
+      expect(html).toContain('<span class="govuk-visually-hidden">Answer</span>')
     })
 
     const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
@@ -220,7 +234,7 @@ describe('v2statistics dashboard view', () => {
       expect(tableRows(html, 'How long it takes people to complete check ins')).toContainEqual([
         'Number of check ins taking over 12 hours to complete',
         'Not available',
-        '',
+        'No percentage',
       ])
     })
 
@@ -244,7 +258,7 @@ describe('v2statistics dashboard view', () => {
       expect(tableRows(html, 'How long it takes people to complete check ins')).toContainEqual([
         'Median time to complete check ins',
         '0h 0m 0s',
-        '',
+        'No percentage',
       ])
       expect(tableRows(html, GETTING_SUPPORT)[0]).toEqual(['Yes', '0', '0.00%'])
       expect(textOf(html)).toContain('0 check ins completed')
@@ -292,14 +306,16 @@ describe('v2statistics dashboard view', () => {
       expect(tableRows(html, 'How long it takes people to complete check ins')).toContainEqual([
         'Median time to complete check ins',
         '2h 30m 0s',
-        '',
+        'No percentage',
       ])
     })
 
     it('lines up the number of responses with the Total column of the other tables', async () => {
       const html = await render({ stats, feedbackStats: { ...emptyFeedbackStats, feedbackTotal: 45 } })
 
-      expect(tableRows(html, 'Number of responses to the feedback form')).toEqual([['Number of responses', '45', '']])
+      expect(tableRows(html, 'Number of responses to the feedback form')).toEqual([
+        ['Number of responses', '45', 'No percentage'],
+      ])
     })
 
     it('renders the metric labels as row headers for screen readers', async () => {

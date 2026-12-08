@@ -25,6 +25,7 @@ export interface V2Stats {
   notCompletedOnTime: number
   avgHoursToComplete: number
   avgCompletedCheckinsPerPerson: number
+  pctSignedUpOfTotal?: number
   pctActiveUsers: number
   pctInactiveUsers: number
   pctCompletedCheckins: number

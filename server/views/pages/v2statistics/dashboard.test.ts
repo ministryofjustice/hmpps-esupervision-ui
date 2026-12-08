@@ -69,16 +69,37 @@ describe('v2statistics dashboard view', () => {
     ])
   })
 
-  it('displays Not available for the new questions when their maps are empty', async () => {
+  it('displays zero for an unselected answer in a returned breakdown', async () => {
+    const html = await render({
+      feedbackStats: {
+        ...emptyFeedbackStats,
+        feedbackTotal: 1,
+        howEasyCounts: { veryEasy: 1 },
+        howEasyPct: { veryEasy: 1 },
+      },
+    })
+
+    const rows = tableRows(html, 'How easy was it for the person on probation to use online check ins')
+    expect(rows).toContainEqual(['Very easy', '1', '100.00%'])
+    expect(rows).toContainEqual(['Neither easy or difficult', '0', '0.00%'])
+  })
+
+  it('displays zeros for the feedback breakdowns when their maps are empty', async () => {
     const html = await render({ feedbackStats: emptyFeedbackStats })
 
+    expect(tableRows(html, 'Number of responses to the feedback form')).toEqual([['Number of responses', '0', '']])
     const expected = [
-      ['Yes', 'Not available', 'Not available'],
-      ['No', 'Not available', 'Not available'],
-      ['Not answered', 'Not available', ''],
+      ['Yes', '0', '0.00%'],
+      ['No', '0', '0.00%'],
+      ['Not answered', '0', ''],
     ]
     expect(tableRows(html, HELPS_FEEL_SUPPORTED)).toEqual(expected)
     expect(tableRows(html, LESS_CONTACT_NEEDED)).toEqual(expected)
+    expect(tableRows(html, 'How easy was it for the person on probation to use online check ins')).toContainEqual([
+      'Neither easy or difficult',
+      '0',
+      '0.00%',
+    ])
   })
 
   it('displays Not available for the new questions when their maps are missing', async () => {
@@ -104,6 +125,16 @@ describe('v2statistics dashboard view', () => {
       activeUsers: 780,
       inactiveUsers: 34,
     }
+    it('shows signed up first, the active percentage on the active row, and uses the Scheduling check ins heading', async () => {
+      const html = await render({ stats: { ...stats, pctSignedUpOfTotal: 0.25, pctActiveUsers: 0.78 } })
+
+      expect(tableRows(html, 'People signed up and using the service')).toEqual([
+        ['Number of people signed up to the service', '1001', ''],
+        ['Number of people actively using the service', '780', '78.00%'],
+      ])
+      expect(html).toMatch(/<h2[^>]*>\s*Scheduling check ins<span/)
+    })
+
     const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
     it('puts the filters in a details reveal with date and region filters', async () => {
@@ -283,6 +314,31 @@ describe('v2statistics dashboard view', () => {
 
       expect(html).not.toContain('moj-sub-navigation')
       expect(textOf(html)).not.toContain('Data by Region')
+    })
+
+    it('shows an unavailable message and keeps the region when its data could not be loaded', async () => {
+      const html = await render({
+        regionUnavailable: true,
+        filtersApplied: true,
+        regionOptions: [{ value: 'FAKEPROVIDER', text: 'FAKEPROVIDER', selected: true }],
+      })
+
+      expect(html).toContain('value="FAKEPROVIDER" selected')
+      expect(textOf(html)).toContain('We could not load data for the selected region. Try again later.')
+      expect(html).not.toContain('Key data at a glance')
+    })
+
+    it('keeps the region filter visible and shows a message when the region has no data', async () => {
+      const html = await render({
+        noRegionData: true,
+        filtersApplied: true,
+        regionOptions: [{ value: 'FAKEPROVIDER', text: 'Fakeville', selected: true }],
+      })
+
+      expect(html).toContain('value="FAKEPROVIDER" selected')
+      expect(textOf(html)).toContain('There is no data available for the selected region and date range.')
+      expect(html).not.toContain('Key data at a glance')
+      expect(html).not.toContain('govuk-tabs')
     })
 
     it('hides the data when the date filter has an error', async () => {

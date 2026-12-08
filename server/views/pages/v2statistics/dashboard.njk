@@ -103,7 +103,9 @@
   }) }}
 
 
-  {% if noRegionData %}
+  {% if regionUnavailable %}
+    <div class="govuk-inset-text">We could not load data for the selected region. Try again later.</div>
+  {% elif noRegionData %}
     <div class="govuk-inset-text">There is no data available for the selected region and date range.</div>
   {% elif not errors %}
   <h2 class="govuk-heading-m">Key data at a glance</h2>

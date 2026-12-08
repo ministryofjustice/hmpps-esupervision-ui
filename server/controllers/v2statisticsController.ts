@@ -171,15 +171,23 @@ const renderV2stats: RequestHandler = async (req, res, next) => {
     const selectedProvider = providers.find(provider => provider.providerCode === monthRange.region)
     const endDefault = toMonthValue(new Date())
     const availableRegions = new Map(providers.map(provider => [provider.providerCode, provider]))
+    let regionLookupFailed = false
     // Only needed to keep a region that has no data for the filtered dates selectable. If the lookup fails
-    // the dashboard still renders with the regions from the first response.
+    // the dashboard still renders, keeping the chosen region and saying its data couldn't be loaded.
     if (monthRange.region && !selectedProvider && (monthFrom !== START_DEFAULT || monthTo !== endDefault)) {
       try {
         const { providers: defaultProviders } = await getV2Stats(START_DEFAULT, endDefault)
         defaultProviders.forEach(provider => availableRegions.set(provider.providerCode, provider))
       } catch (error) {
+        regionLookupFailed = true
         logger.warn(`Unable to look up regions for the default date range: ${(error as Error).message}`)
       }
+    }
+    if (regionLookupFailed && monthRange.region) {
+      availableRegions.set(monthRange.region, {
+        providerCode: monthRange.region,
+        providerDescription: monthRange.region,
+      } as V2ProviderStats)
     }
     const region = monthRange.region && availableRegions.get(monthRange.region)?.providerCode
 
@@ -188,7 +196,8 @@ const renderV2stats: RequestHandler = async (req, res, next) => {
       ...buildCommonViewModel(monthFrom, monthTo, (selectedProvider ?? total).updatedAt),
       region,
       regionOptions: buildRegionOptions([...availableRegions.values()], region),
-      noRegionData: Boolean(region && !selectedProvider),
+      noRegionData: Boolean(region && !selectedProvider && !regionLookupFailed),
+      regionUnavailable: regionLookupFailed,
       filtersApplied: Object.keys(req.query).length > 0,
       feedbackStats: region ? {} : getFeedbackStats(total),
       feedbackAvailable: !region,

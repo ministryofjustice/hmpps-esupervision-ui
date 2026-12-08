@@ -371,7 +371,7 @@ describe('v2statisticsController', () => {
       expect(mockGetV2StatsBetweenDateRange).toHaveBeenCalledTimes(1)
     })
 
-    it('still renders when the default date range lookup fails', async () => {
+    it('keeps the selected region and shows an unavailable state when the default date range lookup fails', async () => {
       const mockReq = { query: { monthFrom: '2025-12', monthTo: '2025-12', region: 'FAKEPROVIDER' } } as any
       mockGetV2StatsBetweenDateRange
         .mockResolvedValueOnce({ ...v2stats, providers: [] })
@@ -380,10 +380,12 @@ describe('v2statisticsController', () => {
       await renderV2stats(mockReq, mockRes, mockNext)
 
       expect(mockNext).not.toHaveBeenCalled()
-      expect(mockRes.render).toHaveBeenCalledWith(
-        'pages/v2statistics/dashboard',
-        expect.objectContaining({ stats: v2stats.total }),
-      )
+      const props = (mockRes.render as jest.Mock).mock.calls[0][1]
+      expect(props.region).toBe('FAKEPROVIDER')
+      expect(props.regionUnavailable).toBe(true)
+      expect(props.noRegionData).toBe(false)
+      expect(props.stats).toBeUndefined()
+      expect(props.regionOptions).toContainEqual({ value: 'FAKEPROVIDER', text: 'FAKEPROVIDER', selected: true })
     })
 
     it.each([['UNKNOWN'], [''], ['<script>']])('falls back to all regions when region is %p', async region => {

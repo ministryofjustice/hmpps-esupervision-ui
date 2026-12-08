@@ -316,6 +316,18 @@ describe('v2statistics dashboard view', () => {
       expect(textOf(html)).not.toContain('Data by Region')
     })
 
+    it('shows an unavailable message and keeps the region when its data could not be loaded', async () => {
+      const html = await render({
+        regionUnavailable: true,
+        filtersApplied: true,
+        regionOptions: [{ value: 'FAKEPROVIDER', text: 'FAKEPROVIDER', selected: true }],
+      })
+
+      expect(html).toContain('value="FAKEPROVIDER" selected')
+      expect(textOf(html)).toContain('We could not load data for the selected region. Try again later.')
+      expect(html).not.toContain('Key data at a glance')
+    })
+
     it('keeps the region filter visible and shows a message when the region has no data', async () => {
       const html = await render({
         noRegionData: true,

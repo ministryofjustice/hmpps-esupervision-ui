@@ -6,6 +6,10 @@
 
 {% set themeCount = 8 %}
 
+{# Screen readers read an empty header or cell as "blank", so empty ones carry visually hidden text #}
+{% set answerHeader = { html: '<span class="govuk-visually-hidden">Answer</span>' } %}
+{% set noPercentageCell = { html: '<span class="govuk-visually-hidden">No percentage</span>' } %}
+
 {# Tab panel heading. The position is read out so screen reader users know which tab they are on. #}
 {% macro themeHeading(title, position) %}
   <h2 class="govuk-heading-m">
@@ -45,7 +49,7 @@
       { text: row[0], classes: "govuk-!-font-weight-bold" },
       { text: metric(row[1]) }
     ] %}
-    {% set _ = cells.push({ text: metric(row[2], "percentage") if row.length > 2 else "" }) %}
+    {% set _ = cells.push(({ text: metric(row[2], "percentage") } if row.length > 2 else noPercentageCell)) %}
     {% set _ = tableRows.push(cells) %}
   {% endfor %}
   {{ govukTable({
@@ -53,9 +57,9 @@
     captionClasses: "govuk-table__caption--s",
     firstCellIsHeader: true,
     head: [
-      { text: "" },
+      { html: '<span class="govuk-visually-hidden">Measure</span>' },
       { text: valueHeading, classes: "govuk-!-width-one-quarter" },
-      { text: percentageHeading or "", classes: "govuk-!-width-one-third" }
+      { text: percentageHeading, classes: "govuk-!-width-one-third" } if percentageHeading else { html: '<span class="govuk-visually-hidden">Percentage</span>', classes: "govuk-!-width-one-third" }
     ],
     rows: tableRows
   }) }}
@@ -252,9 +256,7 @@
         caption: "How easy was it for the person on probation to use online check ins",
         captionClasses: "govuk-table__caption--s",
         head: [
-          {
-            text: ""
-          },
+          answerHeader,
           {
             text: "Total",
             classes: "govuk-!-font-weight-bold govuk-!-width-one-quarter"
@@ -333,9 +335,7 @@
             {
               text: breakdownMetric(feedbackStats.howEasyCounts, "notAnswered")
             },
-            {
-              text: ""
-            }
+            noPercentageCell
           ]
         ]
       }) }}
@@ -343,9 +343,7 @@
         caption: "Does the person on probation believe they are getting the support they need from probation",
         captionClasses: "govuk-table__caption--s",
         head: [
-          {
-            text: ""
-          },
+          answerHeader,
           {
             text: "Total",
             classes: "govuk-!-font-weight-bold govuk-!-width-one-quarter"
@@ -388,9 +386,7 @@
             {
               text: breakdownMetric(feedbackStats.gettingSupportCounts, "notAnswered")
             },
-            {
-              text: ""
-            }
+            noPercentageCell
           ]
         ]
       }) }}
@@ -398,9 +394,7 @@
         caption: "Do online check ins help the person feel supported by probation",
         captionClasses: "govuk-table__caption--s",
         head: [
-          {
-            text: ""
-          },
+          answerHeader,
           {
             text: "Total",
             classes: "govuk-!-font-weight-bold govuk-!-width-one-quarter"
@@ -443,9 +437,7 @@
             {
               text: breakdownMetric(feedbackStats.helpsFeelSupportedCounts, "notAnswered")
             },
-            {
-              text: ""
-            }
+            noPercentageCell
           ]
         ]
       }) }}
@@ -453,9 +445,7 @@
         caption: "Does using online check ins mean the person needs to get in touch with their probation officer less",
         captionClasses: "govuk-table__caption--s",
         head: [
-          {
-            text: ""
-          },
+          answerHeader,
           {
             text: "Total",
             classes: "govuk-!-font-weight-bold govuk-!-width-one-quarter"
@@ -498,9 +488,7 @@
             {
               text: breakdownMetric(feedbackStats.lessContactNeededCounts, "notAnswered")
             },
-            {
-              text: ""
-            }
+            noPercentageCell
           ]
         ]
       }) }}
@@ -508,9 +496,7 @@
         caption: "What parts of online check ins does the person think we could improve",
         captionClasses: "govuk-table__caption--s",
         head: [
-          {
-            text: ""
-          },
+          answerHeader,
           {
             text: "Total",
             classes: "govuk-!-font-weight-bold govuk-!-width-one-quarter"
@@ -649,9 +635,7 @@
             {
               text: breakdownMetric(feedbackStats.improvementsCounts, "notAnswered")
             },
-            {
-              text: ""
-            }
+            noPercentageCell
           ]
         ]
       }) }}

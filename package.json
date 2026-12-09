@@ -27,7 +27,7 @@
     "setup": "npm ci && hmpps-npm-script-run-allowlist"
   },
   "engines": {
-    "node": "^24",
+    "node": "^24.15.0",
     "npm": "^11"
   },
   "jest": {
@@ -163,6 +163,8 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
+    "node-gyp": "^13.2.0",
     "@jgoz/esbuild-plugin-typecheck": {
       "esbuild": "$esbuild"
     },

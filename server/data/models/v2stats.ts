@@ -17,6 +17,8 @@ export type Improvement =
   | 'nothingNeedsImproving'
   | 'notAnswered'
 
+export type DeviceType = 'smartphone' | 'tablet' | 'desktopOrLaptop' | 'dataMissing'
+
 export interface V2Stats {
   signedUp: number
   activeUsers: number
@@ -30,6 +32,28 @@ export interface V2Stats {
   pctInactiveUsers: number
   pctCompletedCheckins: number
   pctExpiredCheckins: number
+  avgHoursToRegister?: number | null
+  avgHoursFromSubmissionToReview?: number | null
+  avgHoursToReview?: number | null
+  completedOnDay1?: number
+  completedOnDay2?: number
+  completedOnDay3?: number
+  pctCompletedOnDay1?: number
+  pctCompletedOnDay2?: number
+  pctCompletedOnDay3?: number
+  deviceCounts?: Partial<Record<DeviceType, number>>
+  devicePct?: Partial<Record<DeviceType, number>>
+  checkinsCancelledByPractitioner?: number
+  peopleAutomaticallyStopped?: number
+  peopleStoppedByPractitioner?: number
+  peopleRestartedByPractitioner?: number
+  peopleOnRecurringCheckins?: number
+  peopleOnAdHocCheckins?: number
+  pctPeopleAutomaticallyStopped?: number
+  pctPeopleStoppedByPractitioner?: number
+  pctPeopleRestartedByPractitioner?: number
+  pctPeopleOnRecurringCheckins?: number
+  pctPeopleOnAdHocCheckins?: number
   updatedAt: string
 }
 

@@ -300,6 +300,45 @@ describe('v2statistics dashboard view', () => {
       ])
     })
 
+    it('shows the metrics the stats API now returns', async () => {
+      const html = await render({
+        stats: {
+          ...stats,
+          avgHoursToRegister: 0.5,
+          avgHoursFromSubmissionToReview: null,
+          avgHoursToReview: 1.25,
+          completedOnDay1: 6,
+          completedOnDay2: 3,
+          completedOnDay3: 1,
+          pctCompletedOnDay1: 0.6,
+          pctCompletedOnDay2: 0.3,
+          pctCompletedOnDay3: 0.1,
+          deviceCounts: { smartphone: 8, tablet: 1, desktopOrLaptop: 1, dataMissing: 0 },
+          devicePct: { smartphone: 0.8, tablet: 0.1, desktopOrLaptop: 0.1, dataMissing: 0 },
+          peopleRestartedByPractitioner: 2,
+          pctPeopleRestartedByPractitioner: 0.05,
+        },
+        feedbackStats: emptyFeedbackStats,
+      })
+
+      expect(tableRows(html, 'How long tasks take for practitioners')).toEqual([
+        ['Average time to register a person', '0h 30m 0s', 'No percentage'],
+        ['Average time between submission and review of a check in', 'Not available', 'No percentage'],
+        ['Average time to review a check in', '1h 15m 0s', 'No percentage'],
+      ])
+      expect(tableRows(html, 'Which day check ins are completed')[0]).toEqual([
+        'Number of check ins completed on day 1',
+        '6',
+        '60.00%',
+      ])
+      expect(tableRows(html, 'What devices people on probation use')[0]).toEqual(['Smartphone', '8', '80.00%'])
+      expect(tableRows(html, 'Stopping, restarting and cancelling check ins')[3]).toEqual([
+        'Number of people who have been restarted by their practitioner',
+        '2',
+        '5.00%',
+      ])
+    })
+
     it('shows times in hours, minutes and seconds', async () => {
       const html = await render({ stats: { ...stats, medianHoursToComplete: 2.5 }, feedbackStats: emptyFeedbackStats })
 

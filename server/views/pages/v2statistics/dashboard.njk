@@ -165,7 +165,7 @@
     ]) }}
     {{ statsTable("Check ins needing attention", "Percentage of completed check ins", [
       ["Number of check ins with items that need attention", stats.checkinsNeedingAttention, stats.pctCheckinsNeedingAttention],
-      ["Average number of items that need attention per check in", stats.avgItemsNeedingAttentionPerCheckin],
+      ["Average number of items that need attention per check in", stats.avgItemsNeedingAttentionPerCheckin.toFixed(2) if stats.avgItemsNeedingAttentionPerCheckin != null else null],
       ["Check ins where ID check was failed by the system", stats.idCheckFailed, stats.pctIdCheckFailed],
       ["Check ins where liveness check was failed by the system", stats.livenessCheckFailed, stats.pctLivenessCheckFailed]
     ]) }}

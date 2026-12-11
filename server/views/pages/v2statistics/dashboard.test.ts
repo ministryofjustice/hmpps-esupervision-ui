@@ -339,6 +339,25 @@ describe('v2statistics dashboard view', () => {
       ])
     })
 
+    it.each([
+      [1.3001285347043703, '1.30'],
+      [0, '0.00'],
+      [2, '2.00'],
+      [null, 'Not available'],
+      [undefined, 'Not available'],
+    ])('shows the average items needing attention %s as %s', async (value, expected) => {
+      const html = await render({
+        stats: { ...stats, avgItemsNeedingAttentionPerCheckin: value },
+        feedbackStats: emptyFeedbackStats,
+      })
+
+      expect(tableRows(html, 'Check ins needing attention')).toContainEqual([
+        'Average number of items that need attention per check in',
+        expected,
+        'No percentage',
+      ])
+    })
+
     it('shows times in hours, minutes and seconds', async () => {
       const html = await render({ stats: { ...stats, medianHoursToComplete: 2.5 }, feedbackStats: emptyFeedbackStats })
 

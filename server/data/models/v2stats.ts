@@ -17,6 +17,8 @@ export type Improvement =
   | 'nothingNeedsImproving'
   | 'notAnswered'
 
+export type RiskManagementHelp = YesNo | 'dataMissing'
+
 export type DeviceType = 'smartphone' | 'tablet' | 'desktopOrLaptop' | 'dataMissing'
 
 export interface V2Stats {
@@ -54,6 +56,54 @@ export interface V2Stats {
   pctPeopleRestartedByPractitioner?: number
   pctPeopleOnRecurringCheckins?: number
   pctPeopleOnAdHocCheckins?: number
+  riskManagementHelpCounts?: Partial<Record<RiskManagementHelp, number>>
+  riskManagementHelpPct?: Partial<Record<RiskManagementHelp, number>>
+  checkinsNeedingAttention?: number
+  pctCheckinsNeedingAttention?: number
+  avgItemsNeedingAttentionPerCheckin?: number
+  idCheckFailed?: number
+  pctIdCheckFailed?: number
+  livenessCheckFailed?: number
+  pctLivenessCheckFailed?: number
+  photoReviewMismatch?: number
+  pctPhotoReviewMismatch?: number
+  concerningImage?: number
+  pctConcerningImage?: number
+  unexpectedPerson?: number
+  pctUnexpectedPerson?: number
+  scheduledWeekly?: number
+  pctScheduledWeekly?: number
+  scheduledEvery2Weeks?: number
+  pctScheduledEvery2Weeks?: number
+  scheduledEvery4Weeks?: number
+  pctScheduledEvery4Weeks?: number
+  scheduledEvery8Weeks?: number
+  pctScheduledEvery8Weeks?: number
+  linksSent?: number
+  linksDelivered?: number
+  pctLinksDelivered?: number
+  linksFailedPermanently?: number
+  pctLinksFailedPermanently?: number
+  linksFailedTemporarily?: number
+  pctLinksFailedTemporarily?: number
+  linksSending?: number
+  pctLinksSending?: number
+  withAdditionalQuestions?: number
+  pctWithAdditionalQuestions?: number
+  withoutAdditionalQuestions?: number
+  pctWithoutAdditionalQuestions?: number
+  withOneAdditionalQuestion?: number
+  pctWithOneAdditionalQuestion?: number
+  withTwoAdditionalQuestions?: number
+  pctWithTwoAdditionalQuestions?: number
+  withThreeAdditionalQuestions?: number
+  pctWithThreeAdditionalQuestions?: number
+  onlyWriteYourOwnQuestions?: number
+  pctOnlyWriteYourOwnQuestions?: number
+  writeYourOwnAndFillInTheBlankQuestions?: number
+  pctWriteYourOwnAndFillInTheBlankQuestions?: number
+  onlyFillInTheBlankQuestions?: number
+  pctOnlyFillInTheBlankQuestions?: number
   updatedAt: string
 }
 
